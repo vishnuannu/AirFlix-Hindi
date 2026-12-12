@@ -63,6 +63,7 @@ internal enum class WatchMenu(val title: String) {
     SOURCES("Stream source"),
     QUALITY("Video quality"),
     CAPTIONS("Captions"),
+    TRANSLATE("Translate subtitles to Hindi"),
     AUDIO("Audio track"),
     SPEED("Playback speed"),
     RESIZE("Video size"),
@@ -438,6 +439,8 @@ internal fun WatchOptions(
     page: WatchMenu,
     player: Player?,
     source: Source,
+    subtitles: List<dev.airflix.nativeapp.SourceSubtitle>,
+    onTranslateSubtitle: (dev.airflix.nativeapp.SourceSubtitle) -> Unit,
     speed: Float,
     resize: Int,
     muted: Boolean,
@@ -473,6 +476,9 @@ internal fun WatchOptions(
             WatchMenu.SETTINGS -> {
                 Option(WatchMenu.SOURCES.title, hasSubmenu = true, icon = R.drawable.provider_sources, palette = palette) { open(WatchMenu.SOURCES) }
                 Option(WatchMenu.RESIZE.title, hasSubmenu = true, icon = R.drawable.ic_aspect_ratio, palette = palette) { open(WatchMenu.RESIZE) }
+                if (subtitles.isNotEmpty()) {
+                    Option(WatchMenu.TRANSLATE.title, hasSubmenu = true, icon = R.drawable.settings_captions, palette = palette) { open(WatchMenu.TRANSLATE) }
+                }
                 Option(WatchMenu.SLEEP.title, hasSubmenu = true, icon = R.drawable.ic_sleep_timer, palette = palette) { open(WatchMenu.SLEEP) }
                 if (choices.isNotEmpty()) {
                     Option("Up next", hasSubmenu = true, icon = R.drawable.queue_music, palette = palette) { open(WatchMenu.QUEUE) }
@@ -541,6 +547,23 @@ internal fun WatchOptions(
             WatchMenu.QUALITY -> TrackOptions(player, C.TRACK_TYPE_VIDEO, palette, close)
             WatchMenu.AUDIO -> TrackOptions(player, C.TRACK_TYPE_AUDIO, palette, close)
             WatchMenu.CAPTIONS -> TrackOptions(player, C.TRACK_TYPE_TEXT, palette, close)
+            WatchMenu.TRANSLATE -> {
+                if (subtitles.isEmpty()) {
+                    Text("No provider subtitles are available for translation.", Modifier.padding(22.dp), color = Color.LightGray)
+                } else {
+                    subtitles.forEach { subtitle ->
+                        val language = subtitle.language.ifBlank { "Unknown language" }
+                        Option(
+                            label = "${subtitle.title.ifBlank { language }} · Translate to Hindi",
+                            icon = R.drawable.settings_captions,
+                            palette = palette,
+                        ) {
+                            close()
+                            onTranslateSubtitle(subtitle)
+                        }
+                    }
+                }
+            }
             WatchMenu.SPEED ->
                 listOf(.25f, .5f, .75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f).forEach { s ->
                     Option(
