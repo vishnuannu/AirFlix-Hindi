@@ -364,6 +364,7 @@ private fun TrackOptions(
     type: Int,
     palette: SynopsisPalette? = null,
     close: () -> Unit,
+    onTranslateTrack: ((String) -> Unit)? = null,
 ) {
     var tracks by remember(player) { mutableStateOf(player?.currentTracks ?: Tracks.EMPTY) }
     DisposableEffect(player) {
@@ -429,6 +430,22 @@ private fun TrackOptions(
                 palette = palette,
             ) {
                 apply(override = TrackSelectionOverride(group.mediaTrackGroup, index))
+            }
+            if (type == C.TRACK_TYPE_TEXT && onTranslateTrack != null) {
+                Option(
+                    label = "$label · Translate to Hindi",
+                    icon = trackIcon,
+                    palette = palette,
+                ) {
+                    player.trackSelectionParameters =
+                        player.trackSelectionParameters.buildUpon()
+                            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                            .addOverride(TrackSelectionOverride(group.mediaTrackGroup, index))
+                            .build()
+                    onTranslateTrack(format.language?.takeIf { it.isNotBlank() } ?: format.label.orEmpty())
+                    close()
+                }
             }
         }
     }
@@ -556,7 +573,7 @@ internal fun WatchOptions(
                     palette = palette,
                     click = onToggleLiveTranslation,
                 )
-                TrackOptions(player, C.TRACK_TYPE_TEXT, palette, close)
+                TrackOptions(player, C.TRACK_TYPE_TEXT, palette, close, onTranslateTrack)
             }
             WatchMenu.TRANSLATE -> {
                 if (subtitles.isEmpty()) {
