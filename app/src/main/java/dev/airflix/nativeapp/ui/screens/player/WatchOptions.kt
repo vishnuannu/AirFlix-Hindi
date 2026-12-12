@@ -443,7 +443,7 @@ private fun TrackOptions(
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                             .addOverride(TrackSelectionOverride(group.mediaTrackGroup, index))
                             .build()
-                    onTranslateTrack(format.language?.takeIf { it.isNotBlank() } ?: format.label.orEmpty())
+                    onTranslateTrack(format.language?.takeIf { it.isNotBlank() && !it.equals("und", true) } ?: format.label.orEmpty())
                     close()
                 }
             }
