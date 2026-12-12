@@ -642,7 +642,7 @@ internal fun WatchScreen(
                 motionScope.launch {
                     Toast.makeText(activity, "Downloading subtitle and Hindi language model…", Toast.LENGTH_SHORT).show()
                     try {
-                        translatedCues = HindiSubtitleTranslator.translate(activity, subtitle)
+                        translatedCues = HindiSubtitleTranslator.translate(subtitle)
                         Toast.makeText(activity, "Hindi subtitles are ready.", Toast.LENGTH_SHORT).show()
                     } catch (error: Exception) {
                         Toast.makeText(activity, error.localizedMessage ?: "Hindi subtitle translation failed.", Toast.LENGTH_LONG).show()
