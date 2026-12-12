@@ -1,6 +1,5 @@
 package dev.airflix.nativeapp
 
-import android.content.Context
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -29,7 +28,6 @@ internal object HindiSubtitleTranslator {
         .build()
 
     suspend fun translate(
-        context: Context,
         subtitle: SourceSubtitle,
     ): List<TranslatedSubtitleCue> = withContext(Dispatchers.IO) {
         val sourceLanguage = languageCode(subtitle.language)
@@ -64,9 +62,9 @@ internal object HindiSubtitleTranslator {
         val value = raw.trim().lowercase().replace('_', '-')
         val code = when {
             value.startsWith("en") || value.contains("english") -> TranslateLanguage.ENGLISH
-            value.startsWith("ko") || value.contains("korean") -> TranslateLanguage.KOREAN
-            value.startsWith("zh") || value.contains("chinese") -> TranslateLanguage.CHINESE
-            value.startsWith("ja") || value.contains("japanese") -> TranslateLanguage.JAPANESE
+            value.startsWith("ko") || value == "kor" || value.contains("korean") -> TranslateLanguage.KOREAN
+            value.startsWith("zh") || value == "chi" || value == "zho" || value.contains("chinese") -> TranslateLanguage.CHINESE
+            value.startsWith("ja") || value == "jpn" || value.contains("japanese") -> TranslateLanguage.JAPANESE
             else -> TranslateLanguage.fromLanguageTag(value)
         }
         return code?.takeIf { it != TranslateLanguage.HINDI }
