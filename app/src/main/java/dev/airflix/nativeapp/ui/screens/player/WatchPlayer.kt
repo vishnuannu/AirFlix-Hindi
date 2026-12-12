@@ -567,11 +567,17 @@ internal fun WatchScreen(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(horizontal = 18.dp, vertical = 54.dp)
-                                .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(8.dp))
+                                .background(
+                                    Color.Black.copy(
+                                        alpha = (1f - prefs.getFloat("translatedCaptionBackgroundTransparency", 100f).coerceIn(0f, 100f) / 100f)
+                                            .coerceIn(0f, 1f)
+                                    ),
+                                    RoundedCornerShape(8.dp)
+                                )
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            lineHeight = 23.sp,
+                            color = Color.White.copy(alpha = prefs.getFloat("captionOpacity", 1f).coerceIn(0f, 1f)),
+                            fontSize = prefs.getFloat("captionSize", 16f).sp,
+                            lineHeight = (prefs.getFloat("captionSize", 16f) * 1.28f).sp,
                         )
                     }
                     if (!pip) {
