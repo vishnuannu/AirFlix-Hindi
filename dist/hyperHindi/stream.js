@@ -3,7 +3,7 @@ const HYPER = "https://hyper-wako-bridge.onrender.com";
 
 async function getStream({ link, type = "movie", providerContext }) {
   const { axios, commonHeaders = {} } = providerContext;
-  const id = String(link || "").match(/tt\\d+/)?.[0] || String(link || "");
+  const id = String(link || "").match(/tt\d+/)?.[0] || String(link || "");
   if (!id) return [];
   const mediaType = type === "series" || type === "tv" ? "series" : "movie";
   const url = `${HYPER}/stream/${mediaType}/${encodeURIComponent(id)}.json`;
@@ -19,7 +19,7 @@ async function getStream({ link, type = "movie", providerContext }) {
     return {
       server: title,
       link: streamUrl,
-      type: /\\.m3u8(?:$|\\?)/i.test(streamUrl) ? "m3u8" : /\\.mpd(?:$|\\?)/i.test(streamUrl) ? "mpd" : "mp4",
+      type: /\.m3u8(?:$|\?)/i.test(streamUrl) ? "m3u8" : /\.mpd(?:$|\?)/i.test(streamUrl) ? "mpd" : "mp4",
       quality,
       headers: requestHeaders
     };
