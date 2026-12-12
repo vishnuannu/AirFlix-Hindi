@@ -43,6 +43,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val SOURCE_STALL_TIMEOUT_MS = 30_000L
@@ -180,6 +181,7 @@ internal fun WatchScreen(
     var autoplay by remember { mutableStateOf(prefs.getBoolean("autoNext", true)) }
     var sleepUntil by remember { mutableLongStateOf(0L) }
     var menu by remember(source.resumeKey) { mutableStateOf<WatchMenu?>(null) }
+    var translatedCues by remember(source.resumeKey) { mutableStateOf<List<TranslatedSubtitleCue>>(emptyList()) }
     var showCastSheet by remember(source.resumeKey) { mutableStateOf(false) }
     var controlsLocked by remember(source.resumeKey, fullscreen) { mutableStateOf(false) }
     var engine by remember { mutableStateOf<Player?>(null) }
@@ -501,6 +503,20 @@ internal fun WatchScreen(
                                 onError = { failed(it) },
                             )
                         }
+                    val activeHindiCue = translatedCues.firstOrNull { time >= it.startMs && time < it.endMs }
+                    if (activeHindiCue != null && !pip && !miniMode) {
+                        Text(
+                            text = activeHindiCue.text,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(horizontal = 18.dp, vertical = 54.dp)
+                                .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            lineHeight = 23.sp,
+                        )
+                    }
                     if (!pip) {
                         if (miniMode) {
                             if (tucked == 0) {
@@ -621,6 +637,18 @@ internal fun WatchScreen(
             page,
             engine,
             source,
+            source.subtitles,
+            onTranslateSubtitle = { subtitle ->
+                motionScope.launch {
+                    Toast.makeText(activity, "Downloading subtitle and Hindi language model…", Toast.LENGTH_SHORT).show()
+                    try {
+                        translatedCues = HindiSubtitleTranslator.translate(activity, subtitle)
+                        Toast.makeText(activity, "Hindi subtitles are ready.", Toast.LENGTH_SHORT).show()
+                    } catch (error: Exception) {
+                        Toast.makeText(activity, error.localizedMessage ?: "Hindi subtitle translation failed.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
             speed,
             resize,
             muted,
