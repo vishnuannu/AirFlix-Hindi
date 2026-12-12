@@ -182,9 +182,64 @@ internal fun WatchScreen(
     var sleepUntil by remember { mutableLongStateOf(0L) }
     var menu by remember(source.resumeKey) { mutableStateOf<WatchMenu?>(null) }
     var translatedCues by remember(source.resumeKey) { mutableStateOf<List<TranslatedSubtitleCue>>(emptyList()) }
+    var liveTranslationEnabled by remember(source.resumeKey) { mutableStateOf(false) }
+    var liveHindiText by remember(source.resumeKey) { mutableStateOf("") }
     var showCastSheet by remember(source.resumeKey) { mutableStateOf(false) }
     var controlsLocked by remember(source.resumeKey, fullscreen) { mutableStateOf(false) }
     var engine by remember { mutableStateOf<Player?>(null) }
+
+    DisposableEffect(engine, liveTranslationEnabled) {
+        val activePlayer = engine
+        if (activePlayer == null || !liveTranslationEnabled) {
+            liveHindiText = ""
+            onDispose { }
+        } else {
+            var requestVersion = 0
+            val listener = object : Player.Listener {
+                override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
+                    val text = cueGroup.cues.mapNotNull { it.text?.toString()?.trim() }
+                        .filter { it.isNotBlank() }
+                        .joinToString("\\n")
+                    val request = ++requestVersion
+                    if (text.isBlank()) {
+                        liveHindiText = ""
+                        return
+                    }
+                    val language = activePlayer.currentTracks.groups
+                        .asSequence()
+                        .filter { it.type == C.TRACK_TYPE_TEXT }
+                        .flatMap { group ->
+                            (0 until group.length).asSequence()
+                                .filter { group.isTrackSelected(it) }
+                                .map { group.getTrackFormat(it) }
+                        }
+                        .mapNotNull { format -> format.language?.takeIf { it.isNotBlank() } ?: format.label?.takeIf { it.isNotBlank() } }
+                        .firstOrNull()
+                    if (language == null) {
+                        liveHindiText = ""
+                        return
+                    }
+                    liveHindiText = ""
+                    motionScope.launch {
+                        try {
+                            val translated = HindiSubtitleTranslator.translateText(text, language)
+                            if (request == requestVersion) liveHindiText = translated
+                        } catch (error: Exception) {
+                            if (request == requestVersion) {
+                                liveHindiText = ""
+                                Toast.makeText(activity, error.localizedMessage ?: "Hindi subtitle translation failed.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            }
+            activePlayer.addListener(listener)
+            onDispose {
+                requestVersion++
+                activePlayer.removeListener(listener)
+            }
+        }
+    }
     var attempt by remember(source.resumeKey) { mutableIntStateOf(0) }
     var pendingSeek by
         remember(source.resumeKey) {
@@ -504,9 +559,10 @@ internal fun WatchScreen(
                             )
                         }
                     val activeHindiCue = translatedCues.firstOrNull { time >= it.startMs && time < it.endMs }
-                    if (activeHindiCue != null && !pip && !miniMode) {
+                    val hindiCaption = liveHindiText.ifBlank { activeHindiCue?.text.orEmpty() }
+                    if (hindiCaption.isNotBlank() && !pip && !miniMode) {
                         Text(
-                            text = activeHindiCue.text,
+                            text = hindiCaption,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(horizontal = 18.dp, vertical = 54.dp)
@@ -638,6 +694,12 @@ internal fun WatchScreen(
             engine,
             source,
             source.subtitles,
+            liveTranslationEnabled = liveTranslationEnabled,
+            onToggleLiveTranslation = {
+                liveTranslationEnabled = !liveTranslationEnabled
+                liveHindiText = ""
+                Toast.makeText(activity, if (liveTranslationEnabled) "Hindi subtitle translation enabled. Select a subtitle track." else "Hindi subtitle translation disabled.", Toast.LENGTH_SHORT).show()
+            },
             onTranslateSubtitle = { subtitle ->
                 engine?.let { activePlayer ->
                     activePlayer.trackSelectionParameters =
