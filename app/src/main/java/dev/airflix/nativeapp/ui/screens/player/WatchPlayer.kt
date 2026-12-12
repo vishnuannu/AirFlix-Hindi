@@ -700,6 +700,15 @@ internal fun WatchScreen(
                 liveHindiText = ""
                 Toast.makeText(activity, if (liveTranslationEnabled) "Hindi subtitle translation enabled. Select a subtitle track." else "Hindi subtitle translation disabled.", Toast.LENGTH_SHORT).show()
             },
+            onTranslateTrack = { language ->
+                liveHindiText = ""
+                liveTranslationEnabled = true
+                if (language.isBlank()) {
+                    Toast.makeText(activity, "Subtitle language could not be identified.", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(activity, "Translating $language subtitles to Hindi…", Toast.LENGTH_SHORT).show()
+                }
+            },
             onTranslateSubtitle = { subtitle ->
                 engine?.let { activePlayer ->
                     activePlayer.trackSelectionParameters =
