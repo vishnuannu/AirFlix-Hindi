@@ -547,6 +547,7 @@ internal fun WatchScreen(
                                     ),
                                 startPositionMs = pendingSeek,
                                 showController = false,
+                                showNativeSubtitles = !liveTranslationEnabled,
                                 modifier = if (resize == AspectRatioFrameLayout.RESIZE_MODE_FIT) Modifier.aspectRatio(ratio) else Modifier.fillMaxSize(),
                                 onReleasePosition = { pos, dur ->
                                     if (dur > 0) progress.save(media.resumeKey, pos, dur, resumeMedia)
