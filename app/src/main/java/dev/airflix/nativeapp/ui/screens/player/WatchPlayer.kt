@@ -639,6 +639,12 @@ internal fun WatchScreen(
             source,
             source.subtitles,
             onTranslateSubtitle = { subtitle ->
+                engine?.let { activePlayer ->
+                    activePlayer.trackSelectionParameters =
+                        activePlayer.trackSelectionParameters.buildUpon()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                            .build()
+                }
                 motionScope.launch {
                     Toast.makeText(activity, "Downloading subtitle and Hindi language model…", Toast.LENGTH_SHORT).show()
                     try {
