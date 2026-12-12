@@ -6,7 +6,7 @@ function toPost(item, type) {
   if (!item || !item.id || !item.name) return null;
   return {
     title: item.name,
-    link: String(item.id),
+    link: `${type}:${String(item.id)}`,
     image: item.poster || item.background || "",
     tag: type === "series" ? "Series" : "Movie"
   };
