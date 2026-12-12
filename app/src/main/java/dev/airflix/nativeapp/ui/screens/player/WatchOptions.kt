@@ -441,6 +441,8 @@ internal fun WatchOptions(
     source: Source,
     subtitles: List<dev.airflix.nativeapp.SourceSubtitle>,
     onTranslateSubtitle: (dev.airflix.nativeapp.SourceSubtitle) -> Unit,
+    liveTranslationEnabled: Boolean,
+    onToggleLiveTranslation: () -> Unit,
     speed: Float,
     resize: Int,
     muted: Boolean,
@@ -546,7 +548,16 @@ internal fun WatchOptions(
             }
             WatchMenu.QUALITY -> TrackOptions(player, C.TRACK_TYPE_VIDEO, palette, close)
             WatchMenu.AUDIO -> TrackOptions(player, C.TRACK_TYPE_AUDIO, palette, close)
-            WatchMenu.CAPTIONS -> TrackOptions(player, C.TRACK_TYPE_TEXT, palette, close)
+            WatchMenu.CAPTIONS -> {
+                Option(
+                    label = "Translate selected subtitles to Hindi",
+                    selected = liveTranslationEnabled,
+                    icon = R.drawable.settings_captions,
+                    palette = palette,
+                    click = onToggleLiveTranslation,
+                )
+                TrackOptions(player, C.TRACK_TYPE_TEXT, palette, close)
+            }
             WatchMenu.TRANSLATE -> {
                 if (subtitles.isEmpty()) {
                     Text("No provider subtitles are available for translation.", Modifier.padding(22.dp), color = Color.LightGray)
