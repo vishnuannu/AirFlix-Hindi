@@ -252,11 +252,13 @@ private fun SubtitleSettings(context: Context) {
     var size by remember { mutableFloatStateOf(prefs.getFloat("captionSize", 16f)) }
     var opacity by remember { mutableFloatStateOf(prefs.getFloat("captionOpacity", 1f)) }
     var bottom by remember { mutableFloatStateOf(prefs.getFloat("captionBottomPadding", 10f)) }
+    var backgroundTransparency by remember { mutableFloatStateOf(prefs.getFloat("translatedCaptionBackgroundTransparency", 100f)) }
     var edit by rememberSaveable { mutableStateOf("") }
     Group("Captions") {
         Entry("Font size", Page.Subtitles.icon, value = "${size.toInt()} sp") { edit = "Font size" }
         Entry("Opacity", Page.Appearance.icon, value = "${(opacity*100).toInt()}%") { edit = "Opacity" }
         Entry("Bottom elevation", R.drawable.ic_settings_dynamic_island, value = "${bottom.toInt()} dp") { edit = "Bottom elevation" }
+        Entry("Background transparency", Page.Appearance.icon, value = "${backgroundTransparency.toInt()}%") { edit = "Background transparency" }
         Box(Modifier.fillMaxWidth().height(104.dp), Alignment.BottomCenter) {
             Text("Subtitle preview", Modifier.padding(bottom = bottom.dp), color = Color.White.copy(alpha = opacity), fontSize = size.sp)
         }
@@ -271,22 +273,24 @@ private fun SubtitleSettings(context: Context) {
             size = 16f
             opacity = 1f
             bottom = 10f
-            prefs.edit().putFloat("captionSize", size).putFloat("captionOpacity", opacity).putFloat("captionBottomPadding", bottom).apply()
+            backgroundTransparency = 100f
+            prefs.edit().putFloat("captionSize", size).putFloat("captionOpacity", opacity).putFloat("captionBottomPadding", bottom).putFloat("translatedCaptionBackgroundTransparency", backgroundTransparency).apply()
         }
     }
     if (edit.isNotEmpty()) {
-        val initial = when(edit) { "Font size" -> size; "Opacity" -> opacity; else -> bottom }
+        val initial = when(edit) { "Font size" -> size; "Opacity" -> opacity; "Bottom elevation" -> bottom; else -> backgroundTransparency }
         var draft by rememberSaveable(edit) { mutableFloatStateOf(initial) }
         AirFlixAlert({ edit = "" }, { Text(edit) }, {
             Column {
-                Text(when(edit) { "Font size" -> "${draft.toInt()} sp"; "Opacity" -> "${(draft*100).toInt()}%"; else -> "${draft.toInt()} dp" })
-                Slider(draft, { draft = it }, valueRange = when(edit) { "Font size" -> 10f..36f; "Opacity" -> .1f..1f; else -> 0f..48f })
+                Text(when(edit) { "Font size" -> "${draft.toInt()} sp"; "Opacity" -> "${(draft*100).toInt()}%"; "Bottom elevation" -> "${draft.toInt()} dp"; else -> "${draft.toInt()}%" })
+                Slider(draft, { draft = it }, valueRange = when(edit) { "Font size" -> 10f..36f; "Opacity" -> .1f..1f; "Bottom elevation" -> 0f..48f; else -> 0f..100f })
             }
         }, confirmButton = { TextButton(onClick = {
             when(edit) {
                 "Font size" -> { size = draft; prefs.edit().putFloat("captionSize", draft).apply() }
                 "Opacity" -> { opacity = draft; prefs.edit().putFloat("captionOpacity", draft).apply() }
-                else -> { bottom = draft; prefs.edit().putFloat("captionBottomPadding", draft).apply() }
+                "Bottom elevation" -> { bottom = draft; prefs.edit().putFloat("captionBottomPadding", draft).apply() }
+                else -> { backgroundTransparency = draft; prefs.edit().putFloat("translatedCaptionBackgroundTransparency", draft).apply() }
             }
             edit = ""
         }) { Text("Done") } }, dismissButton = { TextButton(onClick = { edit = "" }) { Text("Cancel") } })
