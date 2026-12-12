@@ -79,9 +79,18 @@ internal object HindiSubtitleTranslator {
         val value = raw.trim().lowercase().replace('_', '-')
         val code = when {
             value.startsWith("en") || value.contains("english") -> TranslateLanguage.ENGLISH
-            value.startsWith("ko") || value == "kor" || value.contains("korean") -> TranslateLanguage.KOREAN
-            value.startsWith("zh") || value == "chi" || value == "zho" || value.contains("chinese") -> TranslateLanguage.CHINESE
-            value.startsWith("ja") || value == "jpn" || value.contains("japanese") -> TranslateLanguage.JAPANESE
+            value.startsWith("ko") || value == "kor" || value.contains("korean") || value.contains("한국어") -> TranslateLanguage.KOREAN
+            value.startsWith("zh") || value == "chi" || value == "zho" || value.contains("chinese") || value.contains("中文") -> TranslateLanguage.CHINESE
+            value.startsWith("ja") || value == "jpn" || value.contains("japanese") || value.contains("日本語") -> TranslateLanguage.JAPANESE
+            value.startsWith("ar") || value == "ara" || value.contains("arabic") || value.contains("العربية") -> TranslateLanguage.ARABIC
+            value.startsWith("bn") || value == "ben" || value.contains("bengali") || value.contains("বাংলা") -> TranslateLanguage.BENGALI
+            value.startsWith("fr") || value == "fra" || value.contains("french") || value.contains("français") -> TranslateLanguage.FRENCH
+            value.startsWith("fil") || value == "tl" || value.contains("filipino") -> TranslateLanguage.TAGALOG
+            value.startsWith("id") || value == "ind" || value.contains("indonesian") -> TranslateLanguage.INDONESIAN
+            value.startsWith("pt") || value == "por" || value.contains("portuguese") || value.contains("português") -> TranslateLanguage.PORTUGUESE
+            value.startsWith("es") || value == "spa" || value.contains("spanish") || value.contains("español") -> TranslateLanguage.SPANISH
+            value.startsWith("ru") || value == "rus" || value.contains("russian") || value.contains("русский") -> TranslateLanguage.RUSSIAN
+            value.startsWith("de") || value == "deu" || value.contains("german") || value.contains("deutsch") -> TranslateLanguage.GERMAN
             else -> TranslateLanguage.fromLanguageTag(value)
         }
         return code?.takeIf { it != TranslateLanguage.HINDI }
