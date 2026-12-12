@@ -460,6 +460,7 @@ internal fun WatchOptions(
     onTranslateSubtitle: (dev.airflix.nativeapp.SourceSubtitle) -> Unit,
     liveTranslationEnabled: Boolean,
     onToggleLiveTranslation: () -> Unit,
+    onTranslateTrack: (String) -> Unit,
     speed: Float,
     resize: Int,
     muted: Boolean,
