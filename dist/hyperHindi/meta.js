@@ -21,14 +21,16 @@ async function getMeta({ link, providerContext }) {
     imdbId: item.imdb_id || id,
     type: isSeries ? "series" : "movie",
     tags: item.genres || [],
-    linkList: [{
-      title: isSeries ? "Series" : "Movie",
-      directLinks: [{
-        title: item.name || item.title || id,
-        link: id,
-        type: isSeries ? "series" : "movie"
-      }]
-    }]
+    linkList: isSeries
+      ? [{ title: "Episodes", episodesLink: id }]
+      : [{
+          title: "Movie",
+          directLinks: [{
+            title: item.name || item.title || id,
+            link: id,
+            type: "movie"
+          }]
+        }]
   };
 }
 exports.getMeta = getMeta;
