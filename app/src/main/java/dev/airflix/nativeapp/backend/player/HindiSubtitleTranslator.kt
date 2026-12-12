@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -21,6 +22,7 @@ internal data class TranslatedSubtitleCue(
 )
 
 internal object HindiSubtitleTranslator {
+    private val liveTranslators = ConcurrentHashMap<String, com.google.mlkit.nl.translate.Translator>()
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -56,6 +58,21 @@ internal object HindiSubtitleTranslator {
         } finally {
             translator.close()
         }
+    }
+
+    suspend fun translateText(text: String, rawLanguage: String): String {
+        val sourceLanguage = languageCode(rawLanguage)
+            ?: error("Select an English, Korean, Chinese or Japanese subtitle track first.")
+        val translator = liveTranslators.computeIfAbsent(sourceLanguage) {
+            Translation.getClient(
+                TranslatorOptions.Builder()
+                    .setSourceLanguage(sourceLanguage)
+                    .setTargetLanguage(TranslateLanguage.HINDI)
+                    .build(),
+            )
+        }
+        translator.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
+        return translator.translate(text).await()
     }
 
     private fun languageCode(raw: String): String? {
