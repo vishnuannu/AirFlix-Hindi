@@ -857,80 +857,11 @@ internal fun VideoOverlay(
                     }
                 }
 
-                // --- CENTER TRANSPORT CONTROLS (Untouched Previous / Play-Pause / Next icons!) ---
-                Column(
-                    Modifier.align(Alignment.Center),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (error.isNotEmpty()) {
-                        Text(
-                            error,
-                            Modifier.padding(horizontal = 28.dp),
-                            color = Color.White,
-                            maxLines = 2,
-                            fontSize = 13.sp,
-                        )
+                // Transport controls are placed below the seek bar; no previous/next buttons.
+                if (error.isNotEmpty()) {
+                    Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(error, Modifier.padding(horizontal = 28.dp), color = Color.White, maxLines = 2, fontSize = 13.sp)
                         TextButton(onClick = onRetry) { Text("Retry") }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement =
-                                Arrangement.spacedBy(if (fullscreen && !isPortrait) 28.dp else 18.dp),
-                        ) {
-                            TransportWatchIcon(
-                                R.drawable.flow_previous,
-                                "Previous",
-                                if (fullscreen && !isPortrait) 48 else 42,
-                                onPrevious != null,
-                            ) {
-                                onPrevious?.invoke()
-                            }
-                            if (buffering)
-                                Box(
-                                    Modifier.size((if (fullscreen && !isPortrait) 64 else 54).dp)
-                                        .background(glass, CircleShape),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    CircularProgressIndicator(
-                                        Modifier.size(26.dp),
-                                        color = Color.White,
-                                        strokeWidth = 2.5.dp,
-                                    )
-                                }
-                            else
-                                TransportWatchIcon(
-                                    if (playing) R.drawable.flow_pause
-                                    else if (player?.playbackState == Player.STATE_ENDED)
-                                        R.drawable.replay
-                                    else R.drawable.flow_play,
-                                    if (playing) "Pause" else "Play",
-                                    if (fullscreen && !isPortrait) 64 else 54,
-                                    player != null,
-                                    strong = true,
-                                ) {
-                                    touched()
-                                    player?.let {
-                                        if (it.playbackState == Player.STATE_ENDED)
-                                            it.seekToDefaultPosition()
-                                        if (
-                                            it.playWhenReady &&
-                                                it.playbackState != Player.STATE_ENDED &&
-                                                playing
-                                        )
-                                            it.pause()
-                                        else it.play()
-                                    }
-                                }
-                            TransportWatchIcon(
-                                R.drawable.flow_next,
-                                "Next",
-                                if (fullscreen && !isPortrait) 48 else 42,
-                                onNext != null,
-                            ) {
-                                onNext?.invoke()
-                            }
-                        }
-                        if (status.isNotEmpty()) Text(status, color = Color.White, fontSize = 12.sp)
                     }
                 }
 
@@ -965,7 +896,7 @@ internal fun VideoOverlay(
                                     duration = currentDuration,
                                     buffered = buffered,
                                     seekable = currentDuration > 0L,
-                                    barHeight = 4.dp,
+                                    barHeight = 2.5.dp,
                                     isLoading = buffering,
                                     onScrubStart = { p ->
                                         touched()
@@ -993,6 +924,28 @@ internal fun VideoOverlay(
                             }
                         }
 
+                        if (error.isEmpty()) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                                if (buffering) {
+                                    Box(Modifier.size(48.dp).background(glass, CircleShape), contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
+                                    }
+                                } else {
+                                    TransportWatchIcon(
+                                        if (playing) R.drawable.flow_pause else if (player?.playbackState == Player.STATE_ENDED) R.drawable.replay else R.drawable.flow_play,
+                                        if (playing) "Pause" else "Play",
+                                        48, player != null, strong = true,
+                                    ) {
+                                        touched()
+                                        player?.let {
+                                            if (it.playbackState == Player.STATE_ENDED) it.seekToDefaultPosition()
+                                            if (it.playWhenReady && it.playbackState != Player.STATE_ENDED && playing) it.pause() else it.play()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1014,6 +967,10 @@ internal fun VideoOverlay(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                                 if (player != null) {
+                                    PlainPlayerControl(R.drawable.provider_sources, "Sources", "Choose stream source") {
+                                        touched()
+                                        onMenu(WatchMenu.SOURCES)
+                                    }
                                     PlainPlayerControl("resize_cover", resizeText, "Resize mode") {
                                         touched()
                                         seekFeedback = when (resize) {
@@ -1083,6 +1040,27 @@ internal fun VideoOverlay(
                                     .fillMaxWidth()
                                     .height(16.dp),
                             )
+                        }
+                        if (error.isEmpty()) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                                if (buffering) {
+                                    Box(Modifier.size(42.dp).background(glass, CircleShape), contentAlignment = Alignment.Center) {
+                                        CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
+                                    }
+                                } else {
+                                    TransportWatchIcon(
+                                        if (playing) R.drawable.flow_pause else if (player?.playbackState == Player.STATE_ENDED) R.drawable.replay else R.drawable.flow_play,
+                                        if (playing) "Pause" else "Play",
+                                        42, player != null, strong = true,
+                                    ) {
+                                        touched()
+                                        player?.let {
+                                            if (it.playbackState == Player.STATE_ENDED) it.seekToDefaultPosition()
+                                            if (it.playWhenReady && it.playbackState != Player.STATE_ENDED && playing) it.pause() else it.play()
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
