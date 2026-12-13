@@ -52,6 +52,7 @@ internal fun NativeStreamPlayer(
     subtitleOpacity: Float = 1f,
     subtitleBottomPadding: Float = 0.05f,
     showController: Boolean = true,
+    showNativeSubtitles: Boolean = true,
     modifier: Modifier = Modifier,
     onPlayerReady: (Player?) -> Unit = {},
     onLoadingChanged: (Boolean) -> Unit = {},
@@ -179,6 +180,7 @@ internal fun NativeStreamPlayer(
                 this.player = player
                 this.resizeMode = requestedResizeMode
                 applySubtitleStyle(subtitleFontSizeSp, subtitleOpacity, subtitleBottomPadding)
+                subtitleView?.visibility = if (showNativeSubtitles) android.view.View.VISIBLE else android.view.View.GONE
                 useController = showController
             }
         },
@@ -187,6 +189,7 @@ internal fun NativeStreamPlayer(
             it.resizeMode = requestedResizeMode
             it.useController = showController
             it.applySubtitleStyle(subtitleFontSizeSp, subtitleOpacity, subtitleBottomPadding)
+            it.subtitleView?.visibility = if (showNativeSubtitles) android.view.View.VISIBLE else android.view.View.GONE
         },
         onRelease = { it.player = null },
     )
