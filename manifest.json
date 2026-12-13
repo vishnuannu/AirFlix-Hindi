@@ -1,10 +1,4 @@
 [
-  {
-    "display_name": "Hyper Hindi",
-    "value": "hyperHindi",
-    "version": "1.0",
-    "icon": "",
-    "type": "global",
-    "disabled": false
-  }
+  {"display_name":"Hyper Hindi","value":"hyperHindi","version":"1.0","icon":"","type":"global","disabled":false},
+  {"display_name":"PlavioHD","value":"plavioHD","version":"1.0","icon":"https://hd.plavio.site/logo.svg","type":"global","disabled":false}
 ]
