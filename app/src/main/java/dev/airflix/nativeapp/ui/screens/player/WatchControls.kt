@@ -719,7 +719,7 @@ internal fun VideoOverlay(
                         if (!isPortrait && duration > 0L) {
                             Spacer(Modifier.width(8.dp))
                             Column(
-                                modifier = Modifier.offset(y = 96.dp),
+                                modifier = Modifier.offset(y = 108.dp),
                                 horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.Center,
                             ) {
@@ -737,6 +737,7 @@ internal fun VideoOverlay(
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                 )
+                                Spacer(Modifier.height(7.dp))
                                 Text(
                                     "-${watchTime(remainingMs)}",
                                     color = Color.White.copy(alpha = 0.65f),
