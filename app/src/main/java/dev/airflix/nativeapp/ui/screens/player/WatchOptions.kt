@@ -541,28 +541,76 @@ internal fun WatchOptions(
                     }
                 }
             WatchMenu.SOURCES -> {
-                if (source.url.isBlank())
+                if (source.url.isBlank()) {
                     Text(
-                        "Waiting for a source…",
-                        Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        "Waiting for sources…",
+                        Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                         color = Color.LightGray,
                         fontSize = 14.sp,
                     )
-                else
-                    source.alternatives
-                        .ifEmpty { listOf(source) }
-                        .forEach { item ->
-                            val selected =
-                                item.url == source.url && item.headers == source.headers
-                            Option(
-                                label = item.label,
-                                selected = selected,
-                                icon = R.drawable.provider_sources,
-                                palette = palette,
-                            ) {
-                                if (selected) close() else sourceChoice(item)
+                } else {
+                    val allSources = source.alternatives.ifEmpty { listOf(source) }
+                    val sortedSources = allSources.sortedWith(
+                        compareByDescending<Source> { item ->
+                            val label = item.label.lowercase()
+                            when {
+                                listOf("hindi", "hin", "hi audio", "🇮🇳").any(label::contains) -> 2
+                                listOf("multi", "dual", "🇮🇳").any(label::contains) -> 1
+                                else -> 0
                             }
+                        }.thenByDescending { item ->
+                            Regex("(2160|1440|1080|720|576|540|480|360)p", RegexOption.IGNORE_CASE)
+                                .find(item.label)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                        }.thenByDescending { item ->
+                            Regex("(\\d+(?:[.,]\\d+)?)\\s*(GB|MB)", RegexOption.IGNORE_CASE)
+                                .find(item.label)?.let { match ->
+                                    val amount = match.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0
+                                    if (match.groupValues[2].equals("GB", true)) amount * 1024 else amount
+                                } ?: 0.0
                         }
+                    )
+                    val hindiCount = sortedSources.count { item ->
+                        val label = item.label.lowercase()
+                        listOf("hindi", "hin", "hi audio", "🇮🇳").any(label::contains)
+                    }
+                    Text(
+                        "HINDI AUDIO · PRIORITY",
+                        Modifier.padding(start = 18.dp, top = 8.dp, bottom = 5.dp),
+                        color = Color(0xFFFFC857),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    sortedSources.forEachIndexed { index, item ->
+                        val label = item.label.lowercase()
+                        val isHindi = listOf("hindi", "hin", "hi audio", "🇮🇳").any(label::contains)
+                        if (index == hindiCount && hindiCount > 0) {
+                            Text(
+                                "OTHER AUDIO & SOURCES",
+                                Modifier.padding(start = 18.dp, top = 12.dp, bottom = 5.dp),
+                                color = Color.White.copy(alpha = 0.55f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        val selected = item.url == source.url && item.headers == source.headers
+                        Option(
+                            label = item.label,
+                            selected = selected,
+                            icon = R.drawable.provider_sources,
+                            palette = palette,
+                        ) {
+                            if (selected) close() else sourceChoice(item)
+                        }
+                    }
+                    if (sortedSources.isEmpty()) {
+                        Text(
+                            "No alternate sources are available for this title.",
+                            Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                            color = Color.LightGray,
+                            fontSize = 14.sp,
+                        )
+                    }
+                }
             }
             WatchMenu.QUALITY -> TrackOptions(player, C.TRACK_TYPE_VIDEO, palette, close)
             WatchMenu.AUDIO -> TrackOptions(player, C.TRACK_TYPE_AUDIO, palette, close)
