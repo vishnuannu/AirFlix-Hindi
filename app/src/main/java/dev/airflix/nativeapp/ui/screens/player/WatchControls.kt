@@ -175,6 +175,28 @@ internal fun ToolPill(text: String, label: String, click: () -> Unit) {
 }
 
 @Composable
+private fun PlainPlayerIcon(icon: Int, label: String, click: () -> Unit) {
+    Box(
+        modifier = Modifier.size(34.dp).clickable(onClick = click)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(21.dp), tint = Color.White)
+    }
+}
+
+@Composable
+private fun PlainPlayerIcon(iconName: String, label: String, click: () -> Unit) {
+    Box(
+        modifier = Modifier.size(34.dp).clickable(onClick = click)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        AirFlixIcon(name = iconName, size = 21.dp, color = Color.White)
+    }
+}
+
+@Composable
 private fun PlainPlayerControl(icon: Int, text: String, label: String, click: () -> Unit) {
     Row(
         modifier = Modifier.heightIn(min = 36.dp).clickable(onClick = click).padding(horizontal = 2.dp),
@@ -953,25 +975,30 @@ internal fun VideoOverlay(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 if (player != null) {
                                     PlainPlayerControl(R.drawable.graphic_eq, audioLabel, "Audio track") { touched(); onMenu(WatchMenu.AUDIO) }
-                                    PlainPlayerControl("captions_card", captionLabel, "Captions") { touched(); onMenu(WatchMenu.CAPTIONS) }
+                                    Row(
+                                        modifier = Modifier.heightIn(min = 34.dp).clickable { touched(); onMenu(WatchMenu.CAPTIONS) },
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        AirFlixIcon(name = "captions_card", size = 21.dp, color = Color.White)
+                                        if (captionLabel != "Off") {
+                                            Text(captionLabel, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        }
+                                    }
+                                    if (canPip) PlainPlayerIcon(R.drawable.watch_pip, "Picture-in-picture") { touched(); onPip() }
                                 }
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (player != null) {
-                                    PlainPlayerControl("speed", speedText, "Playback speed") { touched(); onMenu(WatchMenu.SPEED) }
-                                    if (canPip) PlainPlayerControl(R.drawable.watch_pip, "PiP", "Picture-in-picture") { onPip() }
-                                }
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                                if (player != null) {
-                                    PlainPlayerControl(R.drawable.provider_sources, "Sources", "Choose stream source") {
+                                    PlainPlayerIcon("speed", "Playback speed") { touched(); onMenu(WatchMenu.SPEED) }
+                                    PlainPlayerIcon(R.drawable.provider_sources, "Choose stream source") {
                                         touched()
                                         onMenu(WatchMenu.SOURCES)
                                     }
-                                    PlainPlayerControl("resize_cover", resizeText, "Resize mode") {
+                                    PlainPlayerIcon("resize_cover", "Resize mode") {
                                         touched()
                                         seekFeedback = when (resize) {
                                             AspectRatioFrameLayout.RESIZE_MODE_FIT -> "Cover"
@@ -980,7 +1007,7 @@ internal fun VideoOverlay(
                                         }
                                         onCycleResize()
                                     }
-                                    PlainPlayerControl("hd_badge", qualityText, "Video quality") { touched(); onMenu(WatchMenu.QUALITY) }
+                                    PlainPlayerIcon("hd_badge", "Video quality") { touched(); onMenu(WatchMenu.QUALITY) }
                                 }
                                 WatchIcon(icon = R.drawable.watch_exit_fullscreen, label = "Exit fullscreen", size = 34, click = onFullscreen)
                             }
