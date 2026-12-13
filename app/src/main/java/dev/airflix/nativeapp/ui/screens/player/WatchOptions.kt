@@ -558,10 +558,10 @@ internal fun WatchOptions(
                                 listOf("multi", "dual", "🇮🇳").any(label::contains) -> 1
                                 else -> 0
                             }
-                        }.thenByDescending { item ->
+                        }.thenBy { item ->
                             Regex("(2160|1440|1080|720|576|540|480|360)p", RegexOption.IGNORE_CASE)
                                 .find(item.label)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-                        }.thenByDescending { item ->
+                        }.thenBy { item ->
                             Regex("(\\d+(?:[.,]\\d+)?)\\s*(GB|MB)", RegexOption.IGNORE_CASE)
                                 .find(item.label)?.let { match ->
                                     val amount = match.groupValues[1].replace(",", ".").toDoubleOrNull() ?: 0.0
