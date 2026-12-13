@@ -174,6 +174,30 @@ internal fun ToolPill(text: String, label: String, click: () -> Unit) {
 }
 
 @Composable
+private fun PlainPlayerControl(icon: Int, text: String, label: String, click: () -> Unit) {
+    Row(
+        modifier = Modifier.heightIn(min = 36.dp).clickable(onClick = click).padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        Icon(painterResource(icon), contentDescription = label, modifier = Modifier.size(19.dp), tint = Color.White)
+        Text(text = text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun PlainPlayerControl(iconName: String, text: String, label: String, click: () -> Unit) {
+    Row(
+        modifier = Modifier.heightIn(min = 36.dp).clickable(onClick = click).padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        AirFlixIcon(name = iconName, size = 19.dp, color = Color.White)
+        Text(text = text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+@Composable
 private fun BlackGlassDrawablePill(
     @DrawableRes icon: Int,
     text: String,
@@ -968,38 +992,28 @@ internal fun VideoOverlay(
                             }
                         }
 
-                        Box(
-                            Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center,
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 22.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(glass)
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                                 if (player != null) {
-                                    BlackGlassDrawablePill(R.drawable.graphic_eq, audioLabel, "Audio track") {
-                                        touched()
-                                        onMenu(WatchMenu.AUDIO)
-                                    }
-                                    BlackGlassVectorPill("captions_card", captionLabel, "Captions") {
-                                        touched()
-                                        onMenu(WatchMenu.CAPTIONS)
-                                    }
-                                    BlackGlassVectorPill("speed", speedText, "Playback speed") {
-                                        touched()
-                                        onMenu(WatchMenu.SPEED)
-                                    }
-                                    if (canPip) {
-                                        BlackGlassDrawablePill(R.drawable.watch_pip, "PiP", "Picture-in-picture") {
-                                            onPip()
-                                        }
-                                    }
-                                    BlackGlassVectorPill("resize_cover", resizeText, "Resize mode") {
+                                    PlainPlayerControl(R.drawable.graphic_eq, audioLabel, "Audio track") { touched(); onMenu(WatchMenu.AUDIO) }
+                                    PlainPlayerControl("captions_card", captionLabel, "Captions") { touched(); onMenu(WatchMenu.CAPTIONS) }
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                                if (player != null) {
+                                    PlainPlayerControl("speed", speedText, "Playback speed") { touched(); onMenu(WatchMenu.SPEED) }
+                                    if (canPip) PlainPlayerControl(R.drawable.watch_pip, "PiP", "Picture-in-picture") { onPip() }
+                                }
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                                if (player != null) {
+                                    PlainPlayerControl("resize_cover", resizeText, "Resize mode") {
                                         touched()
                                         seekFeedback = when (resize) {
                                             AspectRatioFrameLayout.RESIZE_MODE_FIT -> "Cover"
@@ -1008,17 +1022,9 @@ internal fun VideoOverlay(
                                         }
                                         onCycleResize()
                                     }
-                                    BlackGlassVectorPill("hd_badge", qualityText, "Video quality") {
-                                        touched()
-                                        onMenu(WatchMenu.QUALITY)
-                                    }
+                                    PlainPlayerControl("hd_badge", qualityText, "Video quality") { touched(); onMenu(WatchMenu.QUALITY) }
                                 }
-                                WatchIcon(
-                                    icon = R.drawable.watch_exit_fullscreen,
-                                    label = "Exit fullscreen",
-                                    size = 38,
-                                    click = onFullscreen,
-                                )
+                                WatchIcon(icon = R.drawable.watch_exit_fullscreen, label = "Exit fullscreen", size = 34, click = onFullscreen)
                             }
                         }
                     }
