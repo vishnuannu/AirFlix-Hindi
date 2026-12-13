@@ -904,7 +904,7 @@ internal fun VideoOverlay(
                             val activePlayer by rememberUpdatedState(player)
                             val currentDuration = if (duration > 0L) duration else 0L
                             Row(
-                                Modifier.fillMaxWidth(),
+                                Modifier.fillMaxWidth().offset(y = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -997,7 +997,7 @@ internal fun VideoOverlay(
 
                                 // Right: icon-only controls, no labels.
                                 Row(
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).offset(x = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.End,
                                 ) {
