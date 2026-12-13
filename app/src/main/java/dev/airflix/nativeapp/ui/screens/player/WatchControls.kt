@@ -505,6 +505,31 @@ internal fun VideoOverlay(
 
     val audioLabel = remember(tracks, trackParams) { shortTrackLabel(C.TRACK_TYPE_AUDIO, "Auto") }
     val captionLabel = remember(tracks, trackParams) { shortTrackLabel(C.TRACK_TYPE_TEXT, "Off") }
+
+    val headerTitle = remember(title) {
+        val technicalInfo = Regex("(?i)\\s*(?:\\(\\s*season\\b|\\bseason\\s+\\d+|\\bS\\d{1,2}\\s*E\\d{1,2}\\b|\\b(?:480|540|576|720|1080|1440|2160)\\s*p\\b|\\b(?:WEB[- .]?DL|WEBRip|BluRay|HDRip|HEVC|H\\.?264|H\\.?265|DD\\s*5\\.1|DDP?\\s*5\\.1|Dolby|Paramount\\+|Netflix|Amazon\\s*Prime)\\b).*")
+        title.substring(0, technicalInfo.find(title)?.range?.first ?: title.length).trim().ifBlank { title.trim() }
+    }
+    val episodeLabel = remember(subtitle) {
+        Regex("(?i)\\bEpisode\\s*0*(\\d+)\\b").find(subtitle)
+            ?.groupValues?.get(1)?.toIntOrNull()?.let { "Episode %02d".format(it) }
+            ?: Regex("(?i)\\b(S\\d{1,2}\\s*E\\d{1,2})\\b").find(subtitle)?.groupValues?.get(1)?.uppercase()
+    }
+    val headerQuality = player?.videoSize?.height?.takeIf { it > 0 }?.let { "${it}p" }
+    val headerAudioFormat = remember(tracks) {
+        val selectedAudio = tracks.groups.firstOrNull { group ->
+            group.type == C.TRACK_TYPE_AUDIO && (0 until group.length).any { group.isTrackSelected(it) }
+        }?.let { group ->
+            (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { group.getTrackFormat(it) }
+        }
+        val mime = selectedAudio?.sampleMimeType.orEmpty().lowercase()
+        val codecs = selectedAudio?.codecs.orEmpty().lowercase()
+        when {
+            mime.contains("eac3") || mime.contains("e-ac3") || codecs.contains("ec-3") || codecs.contains("eac3") -> "Dolby Digital Plus"
+            mime.contains("ac3") || mime.contains("ac-3") || codecs.contains("ac-3") || codecs.contains("ac3") -> "Dolby Digital"
+            else -> null
+        }
+    }
     var clockNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(fullscreen, visible) {
         while (fullscreen && visible) {
@@ -681,14 +706,29 @@ internal fun VideoOverlay(
                         BlackGlassVectorIcon("chevron_left", "Back", 40, click = onClose)
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = title,
+                                text = headerTitle,
                                 color = Color.White,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (subtitle.isNotBlank()) {
+                            if (episodeLabel != null || headerQuality != null || headerAudioFormat != null) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    episodeLabel?.let {
+                                        Text(it, color = Color.White.copy(alpha = 0.68f), fontSize = 12.sp, maxLines = 1)
+                                    }
+                                    headerQuality?.let {
+                                        Text(it, color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    }
+                                    headerAudioFormat?.let {
+                                        Text(it, color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    }
+                                }
+                            } else if (subtitle.isNotBlank()) {
                                 Text(
                                     text = subtitle,
                                     color = Color.White.copy(alpha = 0.68f),
