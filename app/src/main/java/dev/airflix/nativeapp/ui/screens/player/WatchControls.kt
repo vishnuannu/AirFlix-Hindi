@@ -719,6 +719,7 @@ internal fun VideoOverlay(
                         if (!isPortrait && duration > 0L) {
                             Spacer(Modifier.width(8.dp))
                             Column(
+                                modifier = Modifier.offset(y = 96.dp),
                                 horizontalAlignment = Alignment.End,
                                 verticalArrangement = Arrangement.Center,
                             ) {
