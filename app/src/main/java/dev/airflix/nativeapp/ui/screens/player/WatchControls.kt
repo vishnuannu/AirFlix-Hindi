@@ -716,35 +716,36 @@ internal fun VideoOverlay(
                             touched()
                             onMenu(WatchMenu.SETTINGS)
                         }
-                        if (!isPortrait && duration > 0L) {
-                            Spacer(Modifier.width(8.dp))
-                            Column(
-                                modifier = Modifier.offset(y = 108.dp),
-                                horizontalAlignment = Alignment.End,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Text(
-                                    currentClock,
-                                    color = Color.White,
-                                    fontSize = 23.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                )
-                                Text(
-                                    "Ends at $endClock",
-                                    color = Color.White.copy(alpha = 0.82f),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                )
-                                Spacer(Modifier.height(7.dp))
-                                Text(
-                                    "-${watchTime(remainingMs)}",
-                                    color = Color.White.copy(alpha = 0.65f),
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                )
-                            }
+                    }
+                    if (!isPortrait && duration > 0L) {
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(end = 16.dp)
+                                .offset(y = 124.dp),
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Text(
+                                currentClock,
+                                color = Color.White,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                            Text(
+                                "Ends at $endClock",
+                                color = Color.White.copy(alpha = 0.82f),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                            Text(
+                                "-${watchTime(remainingMs)}",
+                                color = Color.White.copy(alpha = 0.65f),
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                            )
                         }
                     }
                 } else {
