@@ -947,16 +947,45 @@ internal fun VideoOverlay(
                         }
 
                         if (error.isEmpty()) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // Left: audio with language flag, captions icon and PiP.
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                ) {
+                                    if (player != null) {
+                                        Row(
+                                            modifier = Modifier.heightIn(min = 38.dp).clickable { touched(); onMenu(WatchMenu.AUDIO) },
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                        ) {
+                                            Icon(painterResource(R.drawable.graphic_eq), null, Modifier.size(21.dp), tint = Color.White)
+                                            val audioFlag = audioLabel.trim().split(Regex("\\s+")).firstOrNull().orEmpty()
+                                            if (audioFlag.contains("🇮") || audioFlag.contains("🇬") || audioFlag.contains("🇯") || audioFlag.contains("🇰") || audioFlag.contains("🇨") || audioFlag.contains("🇪") || audioFlag.contains("🇫") || audioFlag.contains("🇩") || audioFlag.contains("🇸") || audioFlag.contains("🇵") || audioFlag.contains("🇷") || audioFlag.contains("🇹") || audioFlag.contains("🇦") || audioFlag.contains("🇻")) {
+                                                Text(audioFlag, fontSize = 17.sp, color = Color.White)
+                                            }
+                                        }
+                                        PlainPlayerIcon("captions_card", "Captions") { touched(); onMenu(WatchMenu.CAPTIONS) }
+                                        if (canPip) PlainPlayerIcon(R.drawable.watch_pip, "Picture-in-picture") { touched(); onPip() }
+                                    }
+                                }
+
+                                // Play/pause stays centered on the same bottom control line.
                                 if (buffering) {
-                                    Box(Modifier.size(48.dp).background(glass, CircleShape), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(46.dp), contentAlignment = Alignment.Center) {
                                         CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
                                     }
                                 } else {
                                     TransportWatchIcon(
                                         if (playing) R.drawable.flow_pause else if (player?.playbackState == Player.STATE_ENDED) R.drawable.replay else R.drawable.flow_play,
                                         if (playing) "Pause" else "Play",
-                                        48, player != null, strong = true,
+                                        46, player != null, strong = true,
                                     ) {
                                         touched()
                                         player?.let {
@@ -965,51 +994,32 @@ internal fun VideoOverlay(
                                         }
                                     }
                                 }
-                            }
-                        }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 22.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                if (player != null) {
-                                    PlainPlayerControl(R.drawable.graphic_eq, audioLabel, "Audio track") { touched(); onMenu(WatchMenu.AUDIO) }
-                                    Row(
-                                        modifier = Modifier.heightIn(min = 34.dp).clickable { touched(); onMenu(WatchMenu.CAPTIONS) },
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    ) {
-                                        AirFlixIcon(name = "captions_card", size = 21.dp, color = Color.White)
-                                        if (captionLabel != "Off") {
-                                            Text(captionLabel, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                // Right: icon-only controls, no labels.
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    if (player != null) {
+                                        PlainPlayerIcon("speed", "Playback speed") { touched(); onMenu(WatchMenu.SPEED) }
+                                        PlainPlayerIcon(R.drawable.provider_sources, "Choose stream source") {
+                                            touched()
+                                            onMenu(WatchMenu.SOURCES)
                                         }
-                                    }
-                                    if (canPip) PlainPlayerIcon(R.drawable.watch_pip, "Picture-in-picture") { touched(); onPip() }
-                                }
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (player != null) {
-                                    PlainPlayerIcon("speed", "Playback speed") { touched(); onMenu(WatchMenu.SPEED) }
-                                    PlainPlayerIcon(R.drawable.provider_sources, "Choose stream source") {
-                                        touched()
-                                        onMenu(WatchMenu.SOURCES)
-                                    }
-                                    PlainPlayerIcon("resize_cover", "Resize mode") {
-                                        touched()
-                                        seekFeedback = when (resize) {
-                                            AspectRatioFrameLayout.RESIZE_MODE_FIT -> "Cover"
-                                            AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Fill"
-                                            else -> "Fit"
+                                        PlainPlayerIcon("resize_cover", "Resize mode") {
+                                            touched()
+                                            seekFeedback = when (resize) {
+                                                AspectRatioFrameLayout.RESIZE_MODE_FIT -> "Cover"
+                                                AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Fill"
+                                                else -> "Fit"
+                                            }
+                                            onCycleResize()
                                         }
-                                        onCycleResize()
+                                        PlainPlayerIcon("hd_badge", "Video quality") { touched(); onMenu(WatchMenu.QUALITY) }
                                     }
-                                    PlainPlayerIcon("hd_badge", "Video quality") { touched(); onMenu(WatchMenu.QUALITY) }
+                                    WatchIcon(icon = R.drawable.watch_exit_fullscreen, label = "Exit fullscreen", size = 34, click = onFullscreen)
                                 }
-                                WatchIcon(icon = R.drawable.watch_exit_fullscreen, label = "Exit fullscreen", size = 34, click = onFullscreen)
                             }
                         }
                     }
