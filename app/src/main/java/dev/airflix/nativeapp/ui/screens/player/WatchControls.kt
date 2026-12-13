@@ -1,6 +1,9 @@
 package dev.airflix.nativeapp.ui.screens
 
 import android.content.res.Configuration
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -440,6 +443,34 @@ internal fun VideoOverlay(
         onDispose { player?.removeListener(listener) }
     }
 
+    fun flagForLanguage(language: String): String {
+        val normalized = language.trim().lowercase().replace('_', '-')
+        val explicitRegion = normalized.substringAfterLast('-', "").uppercase()
+        val country = if (explicitRegion.length == 2) explicitRegion else when (normalized.substringBefore('-')) {
+            "hi", "hin" -> "IN"
+            "en", "eng" -> "GB"
+            "ja", "jpn" -> "JP"
+            "ko", "kor" -> "KR"
+            "zh", "zho", "chi" -> "CN"
+            "es", "spa" -> "ES"
+            "fr", "fra", "fre" -> "FR"
+            "de", "deu", "ger" -> "DE"
+            "pt", "por" -> "PT"
+            "ru", "rus" -> "RU"
+            "ar", "ara" -> "SA"
+            "it", "ita" -> "IT"
+            "tr", "tur" -> "TR"
+            "th", "tha" -> "TH"
+            "vi", "vie" -> "VN"
+            "id", "ind" -> "ID"
+            else -> ""
+        }
+        if (country.length != 2) return ""
+        return country.map { char ->
+            String(Character.toChars(0x1F1E6 + char.code - 'A'.code))
+        }.joinToString("")
+    }
+
     fun shortTrackLabel(type: Int, fallback: String): String {
         if (type == C.TRACK_TYPE_TEXT && trackParams?.disabledTrackTypes?.contains(C.TRACK_TYPE_TEXT) == true) {
             return "Off"
@@ -452,7 +483,7 @@ internal fun VideoOverlay(
             val fmt = selectedGroup.getTrackFormat(idx)
             val lang = fmt.language?.trim().orEmpty()
             if (lang.isNotEmpty() && !lang.equals("und", true)) {
-                return when (lang.lowercase()) {
+                val shortName = when (lang.substringBefore('-').lowercase()) {
                     "eng" -> "En"
                     "jpn" -> "Ja"
                     "spa" -> "Es"
@@ -463,6 +494,8 @@ internal fun VideoOverlay(
                     "zho", "chi" -> "Zh"
                     else -> lang.take(2).replaceFirstChar { it.uppercase() }
                 }
+                val flag = flagForLanguage(lang)
+                return if (flag.isNotEmpty()) "$flag $shortName" else shortName
             }
             val lbl = fmt.label?.trim().orEmpty()
             if (lbl.isNotEmpty()) return lbl.take(8)
@@ -472,6 +505,19 @@ internal fun VideoOverlay(
 
     val audioLabel = remember(tracks, trackParams) { shortTrackLabel(C.TRACK_TYPE_AUDIO, "Auto") }
     val captionLabel = remember(tracks, trackParams) { shortTrackLabel(C.TRACK_TYPE_TEXT, "Off") }
+    var clockNow by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(fullscreen, visible) {
+        while (fullscreen && visible) {
+            clockNow = System.currentTimeMillis()
+            delay(30_000L)
+        }
+    }
+    val remainingMs = (duration - position).coerceAtLeast(0L)
+    val clockFormat = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
+    val currentClock = remember(clockNow) { clockFormat.format(Date(clockNow)) }
+    val endClock = remember(clockNow, remainingMs) {
+        clockFormat.format(Date(clockNow + remainingMs))
+    }
     val speedText = if (speed % 1f == 0f) "${speed.toInt()}.0x" else "${speed}x"
     val resizeText = when (resize) {
         AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "Cover"
@@ -669,6 +715,34 @@ internal fun VideoOverlay(
                         WatchIcon(R.drawable.ic_settings_nav, "Player settings", 40) {
                             touched()
                             onMenu(WatchMenu.SETTINGS)
+                        }
+                        if (!isPortrait && duration > 0L) {
+                            Spacer(Modifier.width(8.dp))
+                            Column(
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    currentClock,
+                                    color = Color.White,
+                                    fontSize = 23.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    "Ends at $endClock",
+                                    color = Color.White.copy(alpha = 0.82f),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    "-${watchTime(remainingMs)}",
+                                    color = Color.White.copy(alpha = 0.65f),
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                )
+                            }
                         }
                     }
                 } else {
