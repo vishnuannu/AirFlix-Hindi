@@ -522,6 +522,11 @@ class NativeProviderRepository(context: Context) {
     private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
+    /**
+     * Retry GitHub raw sources using GitHub's short branch URL.
+     * Do not route this fallback through jsDelivr: a missing/stale CDN object
+     * can turn a recoverable manifest request into an HTTP 404.
+     */
     private fun getFallbackSourceUrl(sourceUrl: String): String? = runCatching {
         val uri = URL(sourceUrl)
         val segments = uri.path.split('/').filter(String::isNotBlank)
@@ -530,7 +535,7 @@ class NativeProviderRepository(context: Context) {
         val branch = if (segments.getOrNull(2) == "refs" && segments.getOrNull(3) == "heads" && segments.size > 4) {
             segments.drop(4).joinToString("/")
         } else segments.drop(2).joinToString("/")
-        "https://cdn.jsdelivr.net/gh/$owner/$repository@$branch"
+        "https://raw.githubusercontent.com/$owner/$repository/$branch"
     }.getOrNull()
 
     private suspend fun fetchText(address: String, maxBytes: Int): String = withContext(Dispatchers.IO) {
