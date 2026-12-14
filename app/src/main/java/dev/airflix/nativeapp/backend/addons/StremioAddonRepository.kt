@@ -4,6 +4,10 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -57,6 +61,26 @@ internal class StremioAddonRepository(
             installed
         }
     }
+
+    /** Fetches compatible direct/torrent sources from every enabled addon in parallel. */
+    suspend fun fetchStreams(type: String, videoId: String): List<Source> =
+        withContext(Dispatchers.IO) {
+            val enabled = installedAddons().filter { it.enabled }
+            coroutineScope {
+                enabled.map { installed ->
+                    async {
+                        try {
+                            protocol.fetchStreams(installed.descriptor, type, videoId)
+                                .mapNotNull { it.toAirFlixSource() }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            emptyList()
+                        }
+                    }
+                }.awaitAll().flatten().distinctBy { it.url }
+            }
+        }
 
     /** Always performs a network manifest fetch; this is the explicit Force Refresh path. */
     suspend fun forceRefresh(baseUrl: String): InstalledStremioAddon = mutex.withLock {
