@@ -57,6 +57,7 @@ internal class NativeProviderManager(
                     else stream + ("headers" to (headers.orEmpty().entries.associate { it.key.toString() to it.value.toString() } + ("Cookie" to cookies)))
                 }
             }
+            .sortedWith(providerStreamPreference)
     }
 
     suspend fun testProvider(provider: ProviderExtension, onProgress: (String) -> Unit): String {
@@ -201,3 +202,37 @@ private fun JSONObject.toProviderMap(): Map<String, Any?> = buildMap {
         put(key, if (value === JSONObject.NULL) null else value)
     }
 }
+
+
+/**
+ * Default playback order: Hindi audio first, then Dual/Multi audio, then other audio.
+ * Within each audio group prefer the lowest available resolution to reduce startup
+ * buffering on mobile connections. Unknown quality labels remain after known ones.
+ */
+private val providerStreamPreference: Comparator<Map<String, Any?>> =
+    compareBy<Map<String, Any?>> { stream ->
+        val fields = listOf(
+            "language", "lang", "audio", "audioLanguage", "audio_language",
+            "name", "title", "label", "quality", "resolution", "source",
+        )
+        val metadata = fields.mapNotNull { key -> stream[key]?.toString()?.takeIf(String::isNotBlank) }
+            .joinToString(" ")
+        val languageValues = listOf("language", "lang", "audio", "audioLanguage", "audio_language")
+            .mapNotNull { key -> stream[key]?.toString()?.trim()?.lowercase() }
+        val hasHindi = languageValues.any { it in setOf("hi", "hin", "hindi", "हिंदी") } ||
+            Regex("""\\b(hindi|hin)\\b|हिंदी""", RegexOption.IGNORE_CASE).containsMatchIn(metadata)
+        val hasDualOrMulti = Regex("""\\b(dual|multi)[ -]?audio\\b|\\bdual\\b|\\bmulti\\b""", RegexOption.IGNORE_CASE)
+            .containsMatchIn(metadata)
+        when {
+            hasHindi -> 0
+            hasDualOrMulti -> 1
+            else -> 2
+        }
+    }.thenBy { stream ->
+        val metadata = listOf("quality", "resolution", "name", "title", "label", "source")
+            .mapNotNull { key -> stream[key]?.toString() }
+            .joinToString(" ")
+        val normalized = metadata.replace("4k", "2160p", ignoreCase = true)
+        Regex("""(?i)(\\d{3,4})\\s*p?""").find(normalized)
+            ?.groupValues?.getOrNull(1)?.toIntOrNull() ?: Int.MAX_VALUE
+    }
