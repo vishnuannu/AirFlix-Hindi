@@ -1,6 +1,7 @@
 [
-  {"display_name":"Hyper Hindi","value":"hyperHindi","version":"1.0","icon":"","type":"global","disabled":false},
-  {"display_name":"PlavioHD","value":"plavioHD","version":"1.0","icon":"https://hd.plavio.site/logo.svg","type":"global","disabled":false},
-  {"display_name":"PencariMovie","value":"pencariMovie","version":"1.0","icon":"","type":"global","disabled":false},
-  {"display_name":"CNCVerse","value":"cncVerse","version":"1.0","icon":"","type":"global","disabled":false}
+ {"display_name":"Hyper Hindi","value":"hyperHindi","version":"1.1","icon":"https://cdn.stravo.site/5/img/logo.png","type":"global","disabled":false},
+ {"display_name":"YaStream","value":"yaStream","version":"1.0","icon":"https://yastream.tamthai.de/img/yas.png","type":"global","disabled":false},
+ {"display_name":"PlavioHD","value":"plavioHD","version":"1.0","icon":"https://hd.plavio.site/logo.svg","type":"global","disabled":false},
+ {"display_name":"PencariMovie","value":"pencariMovie","version":"1.0","icon":"","type":"global","disabled":false},
+ {"display_name":"CNCVerse","value":"cncVerse","version":"1.0","icon":"","type":"global","disabled":false}
 ]

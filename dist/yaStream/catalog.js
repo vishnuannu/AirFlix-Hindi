@@ -1,0 +1,1 @@
+"use strict"; exports.catalog=[{title:"KissKH · Korean Series",filter:"series/kisskh.series.Korean"},{title:"OneTouchTV · Korean Series",filter:"series/onetouchtv.series.Korean"},{title:"iDrama · Series",filter:"series/idrama.series.iDrama"}];
