@@ -297,6 +297,7 @@ fun AirFlixApp() {
                         libraryPreferences.edit().putString("items", savedIds.toString()).apply()
                     },
                     manager = providerManager,
+                    addonRepository = stremioAddonRepository,
                     onProviderSelect = { selectedProviderContent = it },
                     onStoryVisibilityChanged = { storyVisible = it },
                 )
