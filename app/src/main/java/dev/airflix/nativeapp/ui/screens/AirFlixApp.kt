@@ -26,6 +26,7 @@ import dev.airflix.nativeapp.ContinueWatchingEntry
 import dev.airflix.nativeapp.PlaybackProgress
 import dev.airflix.nativeapp.NativeProviderManager
 import dev.airflix.nativeapp.NativeProviderRepository
+import dev.airflix.nativeapp.StremioAddonRepository
 import dev.airflix.nativeapp.ProviderRuntime
 import dev.airflix.nativeapp.ProviderContentRef
 import dev.airflix.nativeapp.ProviderWatchlistStore
@@ -45,6 +46,7 @@ fun AirFlixApp() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val appUpdates = remember(context) { AppUpdateState(context) }
     val providerRepository = remember(context) { NativeProviderRepository(context) }
+    val stremioAddonRepository = remember(context) { StremioAddonRepository(context) }
     val providerRuntime = remember(context) { ProviderRuntime() }
     val providerManager = remember(context) { NativeProviderManager(context, providerRepository, providerRuntime) }
     val playbackProgress = remember(context) { PlaybackProgress(context) }
@@ -312,6 +314,7 @@ fun AirFlixApp() {
                 tab == Tab.Downloads -> NativeDownloadsScreen()
                 tab == Tab.Settings -> NativeSettings(
                     providerManager,
+                    stremioAddonRepository,
                     appUpdates,
                     showContinueWatching = watchHistory.enabled,
                     setContinueWatching = playbackProgress::setEnabled,
