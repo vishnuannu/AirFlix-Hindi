@@ -59,7 +59,17 @@ import dev.airflix.nativeapp.toJson
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
+
+private data class AggregatedProviderTitle(
+    val item: ProviderContentRef,
+    val metadata: Map<String, Any?>,
+    val groups: List<Map<String, Any?>>,
+    val episodes: Map<String, List<Map<String, Any?>>>,
+)
 
 private data class ProviderHomeSection(
     val provider: ProviderExtension,
@@ -341,6 +351,10 @@ internal fun ProviderContentScreen(
     var error by remember(item.provider.value, item.link) { mutableStateOf("") }
     var episodesByLink by remember(item.provider.value, item.link) { mutableStateOf(emptyMap<String, List<Map<String, Any?>>>()) }
     var metadataRequest by remember(item) { mutableIntStateOf(0) }
+    var aggregatedTitles by remember(item.provider.value, item.link) { mutableStateOf<List<AggregatedProviderTitle>>(emptyList()) }
+    var aggregationLoading by remember(item.provider.value, item.link) { mutableStateOf(true) }
+    var aggregationFailures by remember(item.provider.value, item.link) { mutableIntStateOf(0) }
+
     var downloadTarget by remember(item) { mutableStateOf<StreamTarget?>(null) }
     var storyOpen by remember(item) { mutableStateOf(false) }
     LaunchedEffect(storyOpen) { onStoryVisibilityChanged(storyOpen) }
@@ -403,6 +417,54 @@ internal fun ProviderContentScreen(
             error = failure.localizedMessage ?: "Could not load title details."
         }
     }
+    LaunchedEffect(item, manager) {
+        aggregationLoading = true
+        aggregationFailures = 0
+        aggregatedTitles = emptyList()
+        val title = item.title.ifBlank { item.post.text("title") }
+        val normalized = title.filter(Char::isLetterOrDigit).lowercase()
+        val providers = manager.repository.installedProviders().filterNot {
+            it.disabled || (it.value == item.provider.value && it.source.author == item.provider.source.author)
+        }
+        val results = coroutineScope {
+            providers.map { provider ->
+                async {
+                    try {
+                        val matches = manager.getSearchPosts(provider, title)
+                            .map { ProviderContentRef(provider, it) }
+                            .filter { candidate ->
+                                candidate.link.isNotBlank() &&
+                                    candidate.title.filter(Char::isLetterOrDigit).lowercase() == normalized
+                            }
+                        val match = matches.firstOrNull() ?: return@async null
+                        val info = manager.getMeta(provider, match.link)
+                        val returnedTitle = info.text("title").ifBlank { match.title }
+                        if (returnedTitle.filter(Char::isLetterOrDigit).lowercase() != normalized) return@async null
+                        val providerGroups = info.rows("linkList").ifEmpty { info.rows("links") }
+                        val episodeRows = mutableMapOf<String, List<Map<String, Any?>>>()
+                        for (season in providerGroups.map { it.seasonLink() }.filter(String::isNotBlank).distinct()) {
+                            try {
+                                episodeRows[season] = manager.getEpisodes(provider, season)
+                            } catch (cancel: CancellationException) {
+                                throw cancel
+                            } catch (_: Exception) {
+                                // Keep other groups and providers available if one season fails.
+                            }
+                        }
+                        AggregatedProviderTitle(match, info, providerGroups, episodeRows)
+                    } catch (cancel: CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        aggregationFailures++
+                        null
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }
+        aggregatedTitles = results
+        aggregationLoading = false
+    }
+
     val providerName = item.provider.displayName.ifBlank { item.provider.value }
     val detailsFailure = if (error.contains("no seasons", ignoreCase = true)) {
         "$providerName didn’t return any seasons for this show."
@@ -499,6 +561,60 @@ internal fun ProviderContentScreen(
                 }
                 items(cards, key = { it.link }) { card ->
                     SynopsisLinkCard(card, group?.text("quality").orEmpty(), download = { downloadTarget = card }) { startPlayback(card) }
+                }
+                if (aggregationLoading || aggregatedTitles.isNotEmpty() || aggregationFailures > 0) {
+                    item(key = "all-provider-sources-heading") {
+                        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                            Text("All Installed Provider Sources", color = Color.White,
+                                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(
+                                when {
+                                    aggregationLoading -> "Checking other enabled providers…"
+                                    aggregatedTitles.isEmpty() -> "No exact title match found in other providers."
+                                    else -> "${aggregatedTitles.size} additional provider(s) matched this title" +
+                                        if (aggregationFailures > 0) " · $aggregationFailures could not be checked" else ""
+                                },
+                                color = AirFlixMuted, style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+                items(aggregatedTitles, key = { "provider:${it.item.provider.source.author}:${it.item.provider.value}:${it.item.link}" }) { result ->
+                    val sourceProvider = result.item.provider
+                    val sourceName = sourceProvider.displayName.ifBlank { sourceProvider.value }
+                    val sourceType = result.metadata.text("type").ifBlank { result.item.post.text("type") }.ifBlank { "movie" }
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                        Text(sourceName, color = Color.White, fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium)
+                        val providerTitle = result.metadata.text("title").ifBlank { result.item.title }
+                        val providerYear = result.metadata.text("year")
+                        Text(listOf(providerTitle, providerYear).filter(String::isNotBlank).joinToString(" · "),
+                            color = AirFlixMuted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    result.groups.forEachIndexed { groupIndex, providerGroup ->
+                        val providerCards = providerGroup.playableTargets(groupIndex, sourceType, result.episodes)
+                        if (providerCards.isNotEmpty()) {
+                            item(key = "provider-group:${sourceProvider.value}:${groupIndex}") {
+                                Text(providerGroup.groupLabel(groupIndex),
+                                    Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 4.dp),
+                                    color = Color.White.copy(alpha = .82f), fontWeight = FontWeight.SemiBold)
+                            }
+                            items(providerCards, key = { "provider-card:${sourceProvider.value}:${it.link}" }) { providerCard ->
+                                SynopsisLinkCard(providerCard, providerGroup.text("quality"), download = {}) {
+                                    val providerArtwork = result.item.image.ifBlank {
+                                        result.metadata.text("poster").ifBlank { result.metadata.text("image") }
+                                    }
+                                    val providerPlaybackItem = if (providerArtwork == result.item.image) result.item
+                                        else result.item.copy(post = result.item.post + ("image" to providerArtwork))
+                                    openPlayer(ProviderWatchRequest(
+                                        providerPlaybackItem, providerCard, manager, result.groups, result.episodes,
+                                        sourceType, result.metadata.text("synopsis").ifBlank { result.metadata.text("description") },
+                                        isSaved = false, save = {}, related = onRelated,
+                                    ))
+                                }
+                            }
+                        }
+                    }
                 }
                 item(key = "search-synopsis-cast") {
                     val cast = remember(metadata) { providerCast(metadata?.get("cast")) }
