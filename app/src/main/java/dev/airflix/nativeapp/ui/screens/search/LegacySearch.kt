@@ -591,27 +591,25 @@ internal fun ProviderContentScreen(
                         Text(listOf(providerTitle, providerYear).filter(String::isNotBlank).joinToString(" · "),
                             color = AirFlixMuted, style = MaterialTheme.typography.bodySmall)
                     }
-                    result.groups.forEachIndexed { groupIndex, providerGroup ->
-                        val providerCards = providerGroup.playableTargets(groupIndex, sourceType, result.episodes)
-                        if (providerCards.isNotEmpty()) {
-                            item(key = "provider-group:${sourceProvider.source.author}:${sourceProvider.value}:${groupIndex}") {
-                                Column(Modifier.fillMaxWidth()) {
-                                    Text(providerGroup.groupLabel(groupIndex),
-                                        Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 4.dp),
-                                        color = Color.White.copy(alpha = .82f), fontWeight = FontWeight.SemiBold)
-                                    providerCards.forEach { providerCard ->
-                                        SynopsisLinkCard(providerCard, providerGroup.text("quality"), download = {}) {
-                                            val providerArtwork = result.item.image.ifBlank {
-                                                result.metadata.text("poster").ifBlank { result.metadata.text("image") }
-                                            }
-                                            val providerPlaybackItem = if (providerArtwork == result.item.image) result.item
-                                                else result.item.copy(post = result.item.post + ("image" to providerArtwork))
-                                            openPlayer(ProviderWatchRequest(
-                                                providerPlaybackItem, providerCard, manager, result.groups, result.episodes,
-                                                sourceType, result.metadata.text("synopsis").ifBlank { result.metadata.text("description") },
-                                                saved = false, save = {}, related = onRelated,
-                                            ))
+                    Column(Modifier.fillMaxWidth()) {
+                        result.groups.forEachIndexed { groupIndex, providerGroup ->
+                            val providerCards = providerGroup.playableTargets(groupIndex, sourceType, result.episodes)
+                            if (providerCards.isNotEmpty()) {
+                                Text(providerGroup.groupLabel(groupIndex),
+                                    Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 4.dp),
+                                    color = Color.White.copy(alpha = .82f), fontWeight = FontWeight.SemiBold)
+                                providerCards.forEach { providerCard ->
+                                    SynopsisLinkCard(providerCard, providerGroup.text("quality"), download = {}) {
+                                        val providerArtwork = result.item.image.ifBlank {
+                                            result.metadata.text("poster").ifBlank { result.metadata.text("image") }
                                         }
+                                        val providerPlaybackItem = if (providerArtwork == result.item.image) result.item
+                                            else result.item.copy(post = result.item.post + ("image" to providerArtwork))
+                                        openPlayer(ProviderWatchRequest(
+                                            providerPlaybackItem, providerCard, manager, result.groups, result.episodes,
+                                            sourceType, result.metadata.text("synopsis").ifBlank { result.metadata.text("description") },
+                                            saved = false, save = {}, related = onRelated,
+                                        ))
                                     }
                                 }
                             }
