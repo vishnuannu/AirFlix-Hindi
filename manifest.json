@@ -1,10 +1,4 @@
 [
-  {
-    "display_name": "Hyper Hindi",
-    "value": "hyperHindi",
-    "version": "1.0",
-    "icon": "",
-    "type": "global",
-    "disabled": false
-  }
+  {"display_name":"Hyper Hindi","value":"hyperHindi","version":"1.0","icon":"","type":"global","disabled":false},
+  {"display_name":"CNCVerse","value":"cncVerse","version":"1.0","icon":"","type":"global","disabled":false}
 ]
