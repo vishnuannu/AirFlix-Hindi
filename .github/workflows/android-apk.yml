@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - premium-cinematic-player
+      - cncverse-provider
 
 permissions:
   contents: read
