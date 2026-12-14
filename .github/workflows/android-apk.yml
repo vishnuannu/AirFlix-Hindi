@@ -6,6 +6,7 @@ on:
     branches:
       - premium-cinematic-player
       - cncverse-provider
+      - all-providers-combined
 
 permissions:
   contents: read
