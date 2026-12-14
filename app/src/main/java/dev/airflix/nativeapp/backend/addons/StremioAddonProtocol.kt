@@ -172,7 +172,7 @@ internal class StremioAddonProtocol {
         val stripped = if (path.lastOrNull() == "manifest.json") path.dropLast(1) else path
         val normalized = parsed.newBuilder().apply {
             encodedPath("/")
-            stripped.forEach(::addPathSegment)
+            stripped.forEach { segment -> addPathSegment(segment) }
         }.build()
         // ProviderHttp performs DNS/IP validation again immediately before
         // connecting, including for redirects.
