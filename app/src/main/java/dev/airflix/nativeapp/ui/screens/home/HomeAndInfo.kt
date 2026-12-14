@@ -34,6 +34,7 @@ import java.net.URL
 import dev.airflix.nativeapp.Movie
 import dev.airflix.nativeapp.NativeProviderManager
 import dev.airflix.nativeapp.ProviderContentRef
+import dev.airflix.nativeapp.StremioAddonRepository
 @Composable internal fun HomeScreen(
     movies: List<Movie>,
     onSelect: (Movie) -> Unit,
@@ -98,7 +99,7 @@ import dev.airflix.nativeapp.ProviderContentRef
     }
 }
 
-@Composable internal fun MovieDetails(movie:Movie,onBack:()->Unit,isSaved:Boolean,onSave:()->Unit,manager:NativeProviderManager,onProviderSelect:(ProviderContentRef)->Unit,onStoryVisibilityChanged:(Boolean)->Unit = {}) {
+@Composable internal fun MovieDetails(movie:Movie,onBack:()->Unit,isSaved:Boolean,onSave:()->Unit,manager:NativeProviderManager,addonRepository:StremioAddonRepository,onProviderSelect:(ProviderContentRef)->Unit,onStoryVisibilityChanged:(Boolean)->Unit = {}) {
     var titleLogo by remember(movie.type, movie.id) { mutableStateOf<String?>(null) }
     var storyOpen by remember(movie.type, movie.id) { mutableStateOf(false) }
     var searchOpen by remember(movie.type, movie.id) { mutableStateOf(false) }
@@ -151,7 +152,7 @@ import dev.airflix.nativeapp.ProviderContentRef
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge,
                 )
-                StreamPicker(movie, manager, onProviderSelect, palette)
+                StreamPicker(movie, manager, addonRepository, onProviderSelect, palette)
             }
         }
     }
