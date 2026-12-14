@@ -32,12 +32,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.airflix.nativeapp.NativeProviderManager
+import dev.airflix.nativeapp.StremioAddonRepository
 import dev.airflix.nativeapp.R
 import kotlinx.coroutines.launch
 
 private enum class Page(val title: String, val detail: String, @param:DrawableRes val icon: Int) {
     Appearance("Appearance", "Theme and display", R.drawable.ic_settings_liquid_glass),
     Extensions("Provider Manager", "Install and test providers", R.drawable.ic_settings_proxy),
+    Addons("Plavio Addons", "Install, configure and force-refresh addons", R.drawable.ic_settings_proxy),
     Player("Player", "Playback speed and video layout", R.drawable.ic_settings_streaming_quality),
     Subtitles("Subtitle Style", "Caption size, opacity and position", R.drawable.ic_settings_lyrics),
     Preferences("Preferences", "Navigation, privacy and downloads", R.drawable.ic_settings_equalizer),
@@ -114,6 +116,7 @@ private fun <T> Choice(title: String, @DrawableRes icon: Int, selected: T, optio
 @Composable
 internal fun NativeSettings(
     manager: NativeProviderManager,
+    addonRepository: StremioAddonRepository,
     appUpdates: AppUpdateState,
     showContinueWatching: Boolean,
     setContinueWatching: (Boolean) -> Unit,
@@ -129,6 +132,10 @@ internal fun NativeSettings(
     BackHandler(page != null) { back() }
     if (page == Page.Extensions) {
         ProviderManagerScreen(manager, onBack = back)
+        return
+    }
+    if (page == Page.Addons) {
+        StremioAddonManagerScreen(addonRepository, onBack = back)
         return
     }
     key(page) {
@@ -158,7 +165,7 @@ internal fun NativeSettings(
                             ) { setContinueWatching(!showContinueWatching) }
                         }
                         Group("Media") {
-                            listOf(Page.Extensions, Page.Player, Page.Subtitles).forEach { Entry(it.title, it.icon, it.detail) { page = it } }
+                            listOf(Page.Extensions, Page.Addons, Page.Player, Page.Subtitles).forEach { Entry(it.title, it.icon, it.detail) { page = it } }
                         }
                         Group("About") { Entry(Page.About.title, Page.About.icon, Page.About.detail) { page = Page.About } }
                         Group("Updates") {
