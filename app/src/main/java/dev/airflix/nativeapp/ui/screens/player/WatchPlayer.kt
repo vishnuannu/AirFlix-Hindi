@@ -349,6 +349,7 @@ internal fun WatchScreen(
     }
     if (fullscreen || portraitStage) {
         DisposableEffect(activity, view, fullscreen, portraitStage) {
+            val previousOrientation = activity.requestedOrientation
             activity.requestedOrientation = if (fullscreen) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             val bars = WindowCompat.getInsetsController(window, view)
             val previousBehavior = bars.systemBarsBehavior
@@ -364,7 +365,7 @@ internal fun WatchScreen(
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
             onDispose {
-                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                activity.requestedOrientation = previousOrientation
                 bars.systemBarsBehavior = previousBehavior
                 bars.show(WindowInsetsCompat.Type.systemBars())
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
