@@ -88,8 +88,7 @@ internal class StremioAddonProtocol {
             types = types,
             resources = resources,
             catalogs = catalogs,
-            configurable = json.optBoolean("behaviorHints", false) ||
-                json.optJSONArray("config")?.length()?.let { it > 0 } == true,
+            configurable = config.isNotEmpty(),
             config = config,
         )
     }
