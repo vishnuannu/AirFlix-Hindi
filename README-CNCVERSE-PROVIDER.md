@@ -3,13 +3,17 @@
 Add this source in AirFlix:
 https://github.com/vishnuannu/AirFlix-Hindi/tree/cncverse-provider
 
-## Required setup
-- Keep CNCVerse Bridge running on the same Android phone as AirFlix.
-- Use CNCVerse Nuvio mode (no Cloudflare token or public hostname required).
-- Local bridge endpoint: http://127.0.0.1:8080
-- The provider requests the standard Stremio-compatible stream route: /stream/{movie|series}/{id}.json
+## Current connection
+The adapter currently points to the active Cloudflare Quick Tunnel:
+https://triple-confidentiality-vhs-investment.trycloudflare.com
 
-The adapter requests streams from CNCVerse and ignores non-playable externalUrl entries. It places Hindi-labelled streams first, then orders resolutions from lower to higher quality. This ordering only works when CNCVerse's stream response includes language and resolution details in the stream title/description.
+Keep both the CNCVerse Bridge server and the cloudflared tunnel running while using AirFlix. A Quick Tunnel URL is temporary and changes after restarting cloudflared. If it changes, update `CNCVERSE` in `dist/cncVerse/stream.js` and publish a new commit.
 
-## Important
-CNCVerse Bridge is a separate app and must remain running while AirFlix searches/plays. The integration has not yet been verified against the user's live device; after installing, test one movie and one series and share any AirFlix provider error or CNCVerse Logs output if a route fails.
+## Adapter behavior
+- Uses Cinemeta for movie/series catalog, search, and metadata.
+- Requests CNCVerse streams through the Stremio-compatible `/stream/{movie|series}/{id}.json` route.
+- Filters to HTTP/HTTPS playable URLs.
+- Sorts Hindi-labelled sources first, then lower resolutions before higher resolutions.
+
+## Test status
+The manifest endpoint was reachable from the user's phone. The stream route and playback response schema have not yet been confirmed on-device. Test one movie and one episode; if AirFlix shows an error or no sources, share the exact AirFlix error and CNCVerse Logs output so the route/schema can be corrected.
