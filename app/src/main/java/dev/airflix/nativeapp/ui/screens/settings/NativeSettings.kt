@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 private enum class Page(val title: String, val detail: String, @param:DrawableRes val icon: Int) {
     Appearance("Appearance", "Theme and display", R.drawable.ic_settings_liquid_glass),
     Extensions("Provider Manager", "Install and test providers", R.drawable.ic_settings_proxy),
-    Addons("Plavio Addons", "Install, configure and force-refresh addons", R.drawable.ic_settings_proxy),
+    Addons("Stremio Add-ons", "Install and manage Stremio manifest addons", R.drawable.ic_settings_proxy),
     Player("Player", "Playback speed and video layout", R.drawable.ic_settings_streaming_quality),
     Subtitles("Subtitle Style", "Caption size, opacity and position", R.drawable.ic_settings_lyrics),
     Preferences("Preferences", "Navigation, privacy and downloads", R.drawable.ic_settings_equalizer),
