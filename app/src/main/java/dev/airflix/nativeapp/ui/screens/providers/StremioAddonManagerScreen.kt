@@ -63,10 +63,10 @@ internal fun StremioAddonManagerScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onBack) { Text("‹ Back") }
-                Text("Plavio-compatible Addons", style = MaterialTheme.typography.titleLarge)
+                Text("Stremio Add-ons", style = MaterialTheme.typography.titleLarge)
             }
             Text(
-                "Install compatible Stremio manifest addons. Existing AirFlix providers remain separate and unchanged.",
+                "Install Stremio-compatible addons with a manifest URL. Installed addons can provide movie and series streams; existing AirFlix providers remain separate.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -111,7 +111,7 @@ internal fun StremioAddonManagerScreen(
                 Text(it, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.secondary)
             }
             Spacer(Modifier.height(12.dp))
-            Text("INSTALLED ADDONS", style = MaterialTheme.typography.labelLarge)
+            Text("INSTALLED STREMIO ADD-ONS", style = MaterialTheme.typography.labelLarge)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
